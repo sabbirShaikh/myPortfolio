@@ -31,6 +31,22 @@ export default function AboutMe() {
     return () => observer.disconnect();
   }, []);
 
+  // 🔹 Single place for course descriptions
+  const getDescription = (title) => {
+    switch (title) {
+      case "Master of Computer Applications (MCA)":
+        return "Specialized in full-stack development, including MERN stack projects and research work.";
+      case "B.Sc in Mathematics":
+        return "Developed strong analytical, problem-solving, and logical reasoning skills with a focus on advanced mathematics concepts.";
+      case "Intermediate (Science)":
+        return "Completed intermediate studies with emphasis on Physics, Chemistry, and Mathematics.";
+      case "Matriculation (High School)":
+        return "Completed high school with emphasis on science and mathematics.";
+      default:
+        return "";
+    }
+  };
+
   return (
     <section className="bg-gray-900 text-white" id="about">
       <div className="max-w-7xl mx-auto px-6 py-5">
@@ -90,7 +106,7 @@ export default function AboutMe() {
                 ref={(el) => (refs.current[index] = el)}
                 className="flex flex-col md:flex-row items-center justify-between transition-all duration-700 transform opacity-0 translate-y-8 mb-12"
               >
-                {/* Left side card (desktop only for even items) */}
+                {/* Left side card */}
                 <div
                   className={`md:w-1/2 ${
                     isLeft
@@ -107,15 +123,7 @@ export default function AboutMe() {
                         {course.title}
                       </h3>
                       <p className="text-gray-300 mt-2">
-                        {course.title ===
-                          "Master of Computer Applications (MCA)" &&
-                          "Specialized in full-stack development, including MERN stack projects and research work."}
-                        {course.title === "B.Sc in Computer Science" &&
-                          "Focused on programming, algorithms, and software engineering fundamentals."}
-                        {course.title === "B.Sc in Mathematics (Honours)" &&
-                          "Developed strong analytical, problem-solving, and logical reasoning skills with a focus on advanced mathematics concepts."}
-                        {course.title === "Matriculation (High School)" &&
-                          "Completed high school with emphasis on science and mathematics."}
+                        {getDescription(course.title)}
                       </p>
                     </div>
                   )}
@@ -126,7 +134,7 @@ export default function AboutMe() {
                   <div className="bg-[#64ffda] w-6 h-6 rounded-full border-4 border-gray-900 shadow-lg"></div>
                 </div>
 
-                {/* Right side card (desktop only for odd items) */}
+                {/* Right side card */}
                 <div
                   className={`md:w-1/2 ${
                     !isLeft
@@ -143,15 +151,7 @@ export default function AboutMe() {
                         {course.title}
                       </h3>
                       <p className="text-gray-300 mt-2">
-                        {course.title ===
-                          "Master of Computer Applications (MCA)" &&
-                          "Specialized in full-stack development, including MERN stack projects and research work."}
-                        {course.title === "B.Sc in Computer Science" &&
-                          "Focused on programming, algorithms, and software engineering fundamentals."}
-                        {course.title === "Intermediate (Science)" &&
-                          "Completed intermediate studies with emphasis on Physics, Chemistry, and Mathematics."}
-                        {course.title === "Matriculation (High School)" &&
-                          "Completed high school with emphasis on science and mathematics."}
+                        {getDescription(course.title)}
                       </p>
                     </div>
                   )}
