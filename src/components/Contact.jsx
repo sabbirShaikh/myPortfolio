@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { useInView } from "react-intersection-observer";
+import emailjs from "emailjs-com";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -8,7 +9,11 @@ export default function Contact() {
     email: "",
     message: "",
   });
-  const [status, setStatus] = useState({ loading: false, success: false });
+  const [status, setStatus] = useState({
+    loading: false,
+    success: false,
+    error: false,
+  });
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -16,15 +21,28 @@ export default function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setStatus({ loading: true, success: false });
+    setStatus({ loading: true, success: false, error: false });
 
-    setTimeout(() => {
-      console.log("Form submitted:", formData);
-      setFormData({ name: "", email: "", message: "" });
-      setStatus({ loading: false, success: true });
+    emailjs
+      .send(
+        "service_kd8eon7",
+        "template_qw2u6op",
+        formData,
+        "USlFRmK_yPHdLo-8d"
+      )
+      .then(
+        () => {
+          setFormData({ name: "", email: "", message: "" });
+          setStatus({ loading: false, success: true, error: false });
 
-      setTimeout(() => setStatus({ ...status, success: false }), 3000);
-    }, 1500);
+          // Hide success message after 3s
+          setTimeout(() => setStatus({ ...status, success: false }), 3000);
+        },
+        (error) => {
+          console.error("EmailJS Error:", error);
+          setStatus({ loading: false, success: false, error: true });
+        }
+      );
   };
 
   const { ref: formRef, inView: formInView } = useInView({
@@ -37,8 +55,8 @@ export default function Contact() {
   });
 
   return (
-    <section className="bg-[#0a192f] text-white " id="contact">
-      <div className="max-w-4xl mx-auto px-6 text-center">
+    <section className="bg-[#0a192f] text-white" id="contact">
+      <div className="max-w-4xl mx-auto px-6 py-16 text-center">
         <h2 className="text-4xl md:text-5xl font-extrabold mb-12">
           Contact Me
         </h2>
@@ -47,6 +65,13 @@ export default function Contact() {
         {status.success && (
           <div className="mb-6 p-4 bg-green-600 text-white rounded-md shadow-md animate-fade-in">
             ✅ Your message has been sent!
+          </div>
+        )}
+
+        {/* Error Message */}
+        {status.error && (
+          <div className="mb-6 p-4 bg-red-600 text-white rounded-md shadow-md animate-fade-in">
+            ❌ Something went wrong. Please try again later.
           </div>
         )}
 
@@ -104,16 +129,6 @@ export default function Contact() {
             )}
           </button>
         </form>
-
-        {/* Social Links */}
-        <div
-          ref={socialRef}
-          className={`flex justify-center gap-6 mt-12 text-2xl text-gray-300 transition-all duration-700 ${
-            socialInView
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-12"
-          }`}
-        ></div>
       </div>
     </section>
   );
