@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { useInView } from "react-intersection-observer";
 import emailjs from "emailjs-com";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
+    user_name: "",
+    user_email: "",
     message: "",
   });
+
   const [status, setStatus] = useState({
     loading: false,
     success: false,
@@ -25,18 +25,21 @@ export default function Contact() {
 
     emailjs
       .send(
-        "service_kd8eon7",
-        "template_qw2u6op",
+        "service_kd8eon7", // 🔹 Your EmailJS service ID
+        "template_qw2u6op", // 🔹 Your EmailJS template ID
         formData,
-        "USlFRmK_yPHdLo-8d"
+        "USlFRmK_yPHdLo-8d" // 🔹 Your EmailJS public key
       )
       .then(
         () => {
-          setFormData({ name: "", email: "", message: "" });
+          setFormData({ user_name: "", user_email: "", message: "" });
           setStatus({ loading: false, success: true, error: false });
 
           // Hide success message after 3s
-          setTimeout(() => setStatus({ ...status, success: false }), 3000);
+          setTimeout(
+            () => setStatus({ loading: false, success: false, error: false }),
+            3000
+          );
         },
         (error) => {
           console.error("EmailJS Error:", error);
@@ -46,10 +49,6 @@ export default function Contact() {
   };
 
   const { ref: formRef, inView: formInView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-  const { ref: socialRef, inView: socialInView } = useInView({
     triggerOnce: true,
     threshold: 0.1,
   });
@@ -85,34 +84,40 @@ export default function Contact() {
               : "opacity-0 translate-y-12"
           }`}
         >
-          {["name", "email", "message"].map((field) =>
-            field !== "message" ? (
-              <input
-                key={field}
-                type={field === "email" ? "email" : "text"}
-                name={field}
-                placeholder={`Your ${
-                  field.charAt(0).toUpperCase() + field.slice(1)
-                }`}
-                value={formData[field]}
-                onChange={handleChange}
-                className="p-3 rounded-md bg-gray-800 border border-gray-600 focus:outline-none focus:border-[#64ffda] focus:ring-2 focus:ring-[#64ffda] transition"
-                required
-              />
-            ) : (
-              <textarea
-                key={field}
-                name={field}
-                rows="5"
-                placeholder="Your Message"
-                value={formData[field]}
-                onChange={handleChange}
-                className="p-3 rounded-md bg-gray-800 border border-gray-600 focus:outline-none focus:border-[#64ffda] focus:ring-2 focus:ring-[#64ffda] transition"
-                required
-              ></textarea>
-            )
-          )}
+          {/* Name */}
+          <input
+            type="text"
+            name="user_name"
+            placeholder="Your Name"
+            value={formData.user_name}
+            onChange={handleChange}
+            className="p-3 rounded-md bg-gray-800 border border-gray-600 focus:outline-none focus:border-[#64ffda] focus:ring-2 focus:ring-[#64ffda] transition"
+            required
+          />
 
+          {/* Email */}
+          <input
+            type="email"
+            name="user_email"
+            placeholder="Your Email"
+            value={formData.user_email}
+            onChange={handleChange}
+            className="p-3 rounded-md bg-gray-800 border border-gray-600 focus:outline-none focus:border-[#64ffda] focus:ring-2 focus:ring-[#64ffda] transition"
+            required
+          />
+
+          {/* Message */}
+          <textarea
+            name="message"
+            rows="5"
+            placeholder="Your Message"
+            value={formData.message}
+            onChange={handleChange}
+            className="p-3 rounded-md bg-gray-800 border border-gray-600 focus:outline-none focus:border-[#64ffda] focus:ring-2 focus:ring-[#64ffda] transition"
+            required
+          ></textarea>
+
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={status.loading}
